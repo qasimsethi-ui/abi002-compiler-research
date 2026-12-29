@@ -32,7 +32,7 @@ The repository variable `ENABLE_ATTESTATIONS` controls the attestation step in b
 GitHub Free, Pro and Team plans support artifact attestations only in public repositories. Private repositories require GitHub Enterprise Cloud. Set the variable only if the repository is eligible.
 
 ## Gate status
-- **Qualification tests:** PASS in hosted run [52476979402](https://github.com/qasimsethi-ui/abi002-compiler-research/actions/runs/52476979402).
+- **Qualification tests:** PASS in hosted run [52479521955](https://github.com/qasimsethi-ui/abi002-compiler-research/actions/runs/52479521955).
 - **Provenance:** attestations for the binaries from that run are verified. See `docs/PROVENANCE.md`.
 - **Independent sign-off:** NOT COMPLETE. See `docs/REVIEWER_SIGNOFF.md`.
 

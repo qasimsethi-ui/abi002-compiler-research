@@ -1,16 +1,17 @@
 # ABI-002 extended reviewer sign-off
 
 Repository: qasimsethi-ui/abi002-compiler-research
-Run ID: [52476979402](https://github.com/qasimsethi-ui/abi002-compiler-research/actions/runs/52476979402)
-Commit SHA: 291c555bb12888cd46c0ad07e70524e5e1400583
+Run ID: [52479521955](https://github.com/qasimsethi-ui/abi002-compiler-research/actions/runs/52479521955)
+Commit SHA: 7d9d4a6ed55f1c586feccc04b7c278c6b99999b0
 Reviewer: __________
 Date: __________
 
+- [ ] All seven gates in [ABI002_PASS_CRITERIA.md](ABI002_PASS_CRITERIA.md) checked against this run
 - [ ] Hosted extended workflow PASS
 - [ ] Both call directions PASS for layout/buffer/region tests
 - [ ] Structure offsets, size, alignment checked
 - [ ] Null/zero-length cases checked
-- [ ] Rust 1.101.0 and C compiler recorded
+- [ ] Rust 1.101.0, C compiler and linker recorded
 - [ ] Repeat-build hashes match
 - [ ] SHA-256 manifest independently checked
 - [ ] GitHub provenance attestation independently verified, OR explicitly marked unavailable
