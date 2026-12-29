@@ -30,4 +30,8 @@ The repository variable `ENABLE_ATTESTATIONS` controls the attestation step in b
 GitHub Free, Pro and Team plans support artifact attestations only in public repositories. Private repositories require GitHub Enterprise Cloud. Set the variable only if the repository is eligible.
 
 ## Gate status
-All new tests are NOT RUN until a hosted workflow succeeds. A successful workflow qualifies the tested layout/buffer cases and repeat-build byte comparison, not arbitrary FFI memory safety. ABI-002 release remains HOLD pending provenance and independent sign-off.
+- **Qualification tests:** PASS in hosted run [52476979402](https://github.com/qasimsethi-ui/abi002-compiler-research/actions/runs/52476979402).
+- **Provenance:** attestations for the binaries from that run are verified. See `docs/PROVENANCE.md`.
+- **Independent sign-off:** NOT COMPLETE. See `docs/REVIEWER_SIGNOFF.md`.
+
+A successful workflow qualifies the tested layout/buffer cases and repeat-build byte comparison, not arbitrary FFI memory safety. ABI-002 release remains HOLD pending independent sign-off.
