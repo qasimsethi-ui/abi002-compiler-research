@@ -1,0 +1,59 @@
+//! The ABI-002 contract, implemented in Rattle for C callers.
+
+use std::alloc::Heap;
+
+// A library that uses `std` must name its allocator.
+#[global_allocator]
+static HEAP: Heap = Heap;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AbiRegion {
+    address: u64,
+    length: u64,
+    flags: u32,
+    reserved: u32,
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn abi_rattle_add(a: u64, b: u64) -> u64 {
+    a.wrapping_add(b)
+}
+
+/// The caller must pass at least `length` readable bytes if `data` is not null.
+#[unsafe(no_mangle)]
+pub extern "C" fn abi_rattle_sum(data: *const u8, length: usize, out: Option<&mut u64>) -> i32 {
+    let Some(out) = out else { return -1 };
+    if data.is_null() && length != 0 {
+        return -1;
+    }
+    let mut total: u64 = 0;
+    let mut index: usize = 0;
+    while index < length {
+        let byte = unsafe { *data.add(index) } as u64;
+        if u64::MAX - total < byte {
+            return -1;
+        }
+        total += byte;
+        index += 1;
+    }
+    *out = total;
+    0
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn abi_rattle_region(region: Option<&AbiRegion>, limit: u64) -> i32 {
+    let Some(region) = region else { return -1 };
+    if region.address > limit || region.length > limit - region.address { -1 } else { 0 }
+}
+
+/// Reads one field at the offset that Rattle uses.
+#[unsafe(no_mangle)]
+pub extern "C" fn abi_rattle_probe(region: &AbiRegion, field: u32) -> u64 {
+    match field {
+        0 => region.address,
+        1 => region.length,
+        2 => region.flags as u64,
+        _ => region.reserved as u64,
+    }
+}

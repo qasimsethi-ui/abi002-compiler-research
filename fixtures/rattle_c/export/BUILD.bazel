@@ -1,0 +1,32 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("//bazel:rules.bzl", "rattle_exports", "rattle_join", "rattle_library")
+
+rattle_library(
+    name = "abi002_export",
+    cc_deps = [],
+    proved = False,
+    deps = ["//library/std"],
+)
+
+rattle_exports(
+    name = "exports",
+    crate = ":abi002_export",
+)
+
+# The script copies rattle_c_host.c and abi002_contract.h into this folder.
+# Do not run the image. Run the joined file.
+cc_binary(
+    name = "image",
+    srcs = [
+        "abi002_contract.h",
+        "rattle_c_host.c",
+    ],
+    tags = ["manual"],
+    deps = [":exports"],
+)
+
+rattle_join(
+    name = "abi002_c_calls_rattle",
+    crate = ":abi002_export",
+    image = ":image",
+)
