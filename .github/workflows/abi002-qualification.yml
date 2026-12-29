@@ -12,6 +12,10 @@ permissions:
 jobs:
   qualify:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned Rust
@@ -21,6 +25,11 @@ jobs:
           rustc --version
       - name: Execute ABI qualification
         run: bash scripts/run_qualification.sh
+      - name: Attest binaries (Enterprise Cloud private or public repository only)
+        if: ${{ vars.ENABLE_ATTESTATIONS == 'true' }}
+        uses: actions/attest@v4
+        with:
+          subject-path: evidence/a/*
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
