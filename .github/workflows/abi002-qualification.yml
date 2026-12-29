@@ -25,11 +25,13 @@ jobs:
           rustc --version
       - name: Execute ABI qualification
         run: bash scripts/run_qualification.sh
-      - name: Attest binaries (Enterprise Cloud private or public repository only)
+      - name: Attest binaries and evidence manifest (Enterprise Cloud private or public repository only)
         if: ${{ vars.ENABLE_ATTESTATIONS == 'true' }}
         uses: actions/attest@v4
         with:
-          subject-path: evidence/a/*
+          subject-path: |
+            evidence/a/*
+            evidence/evidence-manifest.sha256
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4

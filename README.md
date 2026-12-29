@@ -9,7 +9,9 @@ Each workflow uploads its evidence as an artifact and keeps it for 90 days.
 
 ## Scope
 - C/Rust structure layout (size, alignment, offsets)
-- C/Rust buffer exchange, null and empty input, overflow and output ownership contract
+- C/Rust addition with wrapping, buffer exchange, null and empty input, and region validation
+- Ownership and error contract (`docs/ABI002_CONTRACT.md`)
+- Mandatory pass criteria (`docs/ABI002_PASS_CRITERIA.md`)
 - Two isolated builds with SHA-256 comparison
 - Hosted evidence, source SHA, logs and reviewer checklist
 - Optional attestation generation (only if eligible); provenance verification remains a separate gate
