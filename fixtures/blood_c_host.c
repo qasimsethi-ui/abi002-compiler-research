@@ -5,6 +5,9 @@
 #include <stdio.h>
 #include "blood_export.h"
 
+/* Blood adds its namespace to the name of the structure. */
+typedef blood_export_AbiRegion AbiRegion;
+
 _Static_assert(sizeof(AbiRegion) == 24 && alignof(AbiRegion) == 8, "size and alignment");
 _Static_assert(offsetof(AbiRegion, address) == 0 && offsetof(AbiRegion, length) == 8, "address and length");
 _Static_assert(offsetof(AbiRegion, flags) == 16 && offsetof(AbiRegion, reserved) == 20, "flags and reserved");
