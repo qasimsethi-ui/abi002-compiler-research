@@ -26,7 +26,7 @@ pub fn sum(data: Option<std.ffi.Ptr<u8>>, n: u64, out: Option<std.ffi.MutPtr<u64
 }
 
 @export("abi_blood_region")
-pub fn region(r: Option<std.ffi.Ptr<AbiRegion>>, limit: u64) -> i32 {
+pub fn check_region(r: Option<std.ffi.Ptr<AbiRegion>>, limit: u64) -> i32 {
     let .Some(p) = r else { return -1 }
     let v = AbiRegion { address: 0, length: 0, flags: 0, reserved: 0 }
     provide { std.Unsafe } { v = std.ffi.Ptr.read(p) }

@@ -38,6 +38,14 @@ work=$(mktemp -d)
 cp -r fixtures/blood_calls_c fixtures/blood_export "$work/"
 cp fixtures/abi002_c.c fixtures/abi002_contract.h "$work/blood_calls_c/"
 
+# Check both programs first, so that one run shows the errors of both.
+checks=0
+for pkg in blood_calls_c blood_export; do
+  cd "$work/$pkg"
+  run blood check || checks=1
+done
+[[ "$checks" -eq 0 ]]
+
 cd "$work/blood_calls_c"
 run_test blood-c-test.log blood test
 run blood build blood_calls_c.main -o "$ev/bin/blood_calls_c"

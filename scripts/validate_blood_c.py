@@ -18,9 +18,9 @@ for name, marker in markers.items():
     f = p / name
     if not f.is_file() or not f.stat().st_size: fail(f'missing/empty: {name}')
     if marker not in f.read_text(errors='replace'): fail(f'marker: {name}')
-# 3 build commands and 5 tests.
+# 2 checks, 3 build commands and 5 tests.
 exits = re.findall(r'^exit=(\d+)$', (p / 'build.log').read_text(errors='replace'), re.M)
-if exits != ['0'] * 8: fail(f'build.log exit codes: {exits}')
+if exits != ['0'] * 10: fail(f'build.log exit codes: {exits}')
 symbols = (p / 'symbols.txt').read_text()
 for name in ('abi_blood_add', 'abi_blood_sum', 'abi_blood_region', 'abi_blood_probe'):
     if not re.search(rf'^[0-9a-f]+ T {name}$', symbols, re.M): fail(f'symbol: {name}')

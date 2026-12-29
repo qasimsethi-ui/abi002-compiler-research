@@ -11,7 +11,7 @@ pub struct U64Out { pub value: u64 }
 pub extern service Contract {
     fn add(a: u64, b: u64) -> u64 = "abi002_add"
     fn sum(@ptr data: Option<[u8]>, n: u64, mut out: Option<U64Out>) -> i32 = "abi002_sum_buffer"
-    fn region(r: Option<AbiRegion>, limit: u64) -> i32 = "abi002_region_validate"
+    fn check_region(r: Option<AbiRegion>, limit: u64) -> i32 = "abi002_region_validate"
     fn probe(r: AbiRegion, field: u32) -> u64 = "layout_probe"
 }
 
@@ -43,10 +43,10 @@ pub fn failures() -> u64 needs { Contract } {
 
     let ok = AbiRegion { address: 10, length: 20, flags: 0, reserved: 0 }
     let above = AbiRegion { address: 31, length: 0, flags: 0, reserved: 0 }
-    if Contract.region(.Some(ok), 30) != 0 { bad += 1 }
-    if Contract.region(.Some(ok), 29) != -1 { bad += 1 }
-    if Contract.region(.Some(above), 30) != -1 { bad += 1 }
-    if Contract.region(.None, 30) != -1 { bad += 1 }
+    if Contract.check_region(.Some(ok), 30) != 0 { bad += 1 }
+    if Contract.check_region(.Some(ok), 29) != -1 { bad += 1 }
+    if Contract.check_region(.Some(above), 30) != -1 { bad += 1 }
+    if Contract.check_region(.None, 30) != -1 { bad += 1 }
     bad
 }
 
