@@ -1,6 +1,11 @@
 # ABI-002 Qualification Extension (v14)
 
-This is a standalone ADD-ON to the existing `abi002-compiler-research` repository. It does not replace the successful `abi-research.yml` smoke workflow.
+This repository contains Rust/C ABI fixtures and two CI evidence workflows:
+
+- `.github/workflows/abi-research.yml`: the minimal smoke test. A pass is **not** full ABI-002 acceptance.
+- `.github/workflows/abi002-qualification.yml`: the extended qualification tests. It does not replace the smoke test.
+
+Each workflow uploads its evidence as an artifact and keeps it for 90 days.
 
 ## Scope
 - C/Rust structure layout (size, alignment, offsets)
@@ -9,10 +14,20 @@ This is a standalone ADD-ON to the existing `abi002-compiler-research` repositor
 - Hosted evidence, source SHA, logs and reviewer checklist
 - Optional attestation generation (only if eligible); provenance verification remains a separate gate
 
-## Install (PowerShell 7)
-Extract ZIP. From the repository root, copy the package contents (excluding this README if preferred) into the repository. Then commit and push. The new workflow `.github/workflows/abi002-qualification.yml` can be triggered with `gh workflow run abi002-qualification.yml --ref main`.
+## Run (PowerShell 7)
+```powershell
+gh workflow run abi-research.yml -R qasimsethi-ui/abi002-compiler-research --ref main
+gh workflow run abi002-qualification.yml -R qasimsethi-ui/abi002-compiler-research --ref main
+```
+
+A push to `main` also starts the smoke test. A push that changes the qualification fixtures, scripts or workflow starts the qualification tests.
 
 Do not commit downloaded `ci-evidence` or binary results. All test artefacts are produced by CI.
+
+## Attestation
+The repository variable `ENABLE_ATTESTATIONS` controls the attestation step in both workflows. The step is skipped unless the value is `true`.
+
+GitHub Free, Pro and Team plans support artifact attestations only in public repositories. Private repositories require GitHub Enterprise Cloud. Set the variable only if the repository is eligible.
 
 ## Gate status
 All new tests are NOT RUN until a hosted workflow succeeds. A successful workflow qualifies the tested layout/buffer cases and repeat-build byte comparison, not arbitrary FFI memory safety. ABI-002 release remains HOLD pending provenance and independent sign-off.
