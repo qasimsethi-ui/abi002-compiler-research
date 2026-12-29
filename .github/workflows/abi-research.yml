@@ -3,6 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - 'fixtures/abi.c'
+      - 'fixtures/rust_calls_c.rs'
+      - 'fixtures/rust_export.rs'
+      - 'fixtures/c_calls_rust.c'
+      - 'scripts/validate_evidence.py'
+      - '.github/workflows/abi-research.yml'
 permissions:
   contents: read
 jobs:

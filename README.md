@@ -20,7 +20,7 @@ gh workflow run abi-research.yml -R qasimsethi-ui/abi002-compiler-research --ref
 gh workflow run abi002-qualification.yml -R qasimsethi-ui/abi002-compiler-research --ref main
 ```
 
-A push to `main` also starts the smoke test. A push that changes the qualification fixtures, scripts or workflow starts the qualification tests.
+A push to `main` that changes the smoke-test fixtures, script or workflow also starts the smoke test. A push that changes the qualification fixtures, scripts or workflow starts the qualification tests. A push that changes only documents starts neither workflow.
 
 Do not commit downloaded `ci-evidence` or binary results. All test artefacts are produced by CI.
 
