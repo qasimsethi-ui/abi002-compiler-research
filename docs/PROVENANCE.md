@@ -7,7 +7,7 @@ The workflow stores `identity.txt`, commit SHA, compiler versions, binaries, tes
 Both workflows use `actions/attest@v4` to make signed attestations when the repository variable `ENABLE_ATTESTATIONS` is `true`:
 
 - `abi002-qualification.yml` attests each file in `evidence/a/`, including `rust_calls_c`.
-- `abi-research.yml` attests only its hash manifest, `evidence/hashes.sha256`.
+- `abi-research.yml` attests its hash manifest, `evidence/hashes.sha256`, and the four binaries that the manifest lists. Runs before this change attested only the manifest.
 
 To verify a qualification binary and its signer identity:
 

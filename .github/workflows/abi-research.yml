@@ -42,11 +42,16 @@ jobs:
           test "$(grep -c '^PASS' evidence/c-rust.log)" -eq 1
       - name: Validate evidence
         run: python3 scripts/validate_evidence.py evidence
-      - name: Attest evidence manifest (Enterprise Cloud private or public repository only)
+      - name: Attest evidence manifest and binaries (Enterprise Cloud private or public repository only)
         if: ${{ vars.ENABLE_ATTESTATIONS == 'true' }}
         uses: actions/attest@v4
         with:
-          subject-path: evidence/hashes.sha256
+          subject-path: |
+            evidence/hashes.sha256
+            evidence/abi.o
+            evidence/rust_calls_c
+            evidence/librust_export.a
+            evidence/c_calls_rust
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
