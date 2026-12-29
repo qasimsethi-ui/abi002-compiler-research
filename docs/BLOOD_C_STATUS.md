@@ -8,9 +8,11 @@ Blood/C is an independent gate. It does not block or qualify Rust/C ABI-002.
 | Gate | Status | Evidence |
 |---|---|---|
 | Release checksum | PASS on 2026-12-29 | `gh release verify-asset` verified the archive against the signed attestation of the immutable release v0.0.25. |
-| Upstream C example (smoke test) | NOT_RUN | `smoke-test.log`, `smoke-run.log` |
-| Blood calls C, shared contract | NOT_RUN | `blood-c.log`, `blood-c-test.log` |
-| C calls Blood, shared contract | NOT_RUN | `c-blood.log` |
+| Upstream C example (smoke test) | PASS | `smoke-test.log`, `smoke-run.log` |
+| Blood calls C, shared contract | PASS | `blood-c.log`, `blood-c-test.log` |
+| C calls Blood, shared contract | PASS | `c-blood.log` |
+
+The PASS results come from hosted run [52481862240](https://github.com/qasimsethi-ui/abi002-compiler-research/actions/runs/52481862240), commit `d7ad75e4d530a8be25250576aab9fd447b056be4`. No independent reviewer has checked them.
 
 The shared contract is [ABI002_CONTRACT.md](ABI002_CONTRACT.md).
 
@@ -19,4 +21,6 @@ The shared contract is [ABI002_CONTRACT.md](ABI002_CONTRACT.md).
 - The release attestation shows that the archive is the one in the upstream release. It does not show how the archive was built. Upstream has no build provenance attestation for it.
 - The release commit has no verified signature.
 - Upstream calls Blood pre-alpha. A PASS applies only to v0.0.25 on Linux x86-64.
+- The tests do not compare repeated builds.
+- No test exercises the buffer sum overflow check.
 - The workflow does not attest its evidence, because its job runs a third-party compiler and must not have signing permission.
