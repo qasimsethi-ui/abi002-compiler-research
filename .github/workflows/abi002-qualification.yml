@@ -1,0 +1,31 @@
+name: ABI-002 Extended Qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'fixtures/abi002_*'
+      - 'scripts/run_qualification.sh'
+      - 'scripts/validate_qualification.py'
+      - '.github/workflows/abi002-qualification.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal
+          rustup default 1.101.0
+          rustc --version
+      - name: Execute ABI qualification
+        run: bash scripts/run_qualification.sh
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: abi002-extended-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
