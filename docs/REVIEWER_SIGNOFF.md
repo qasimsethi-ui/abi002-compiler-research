@@ -1,8 +1,8 @@
 # ABI-002 extended reviewer sign-off
 
 Repository: qasimsethi-ui/abi002-compiler-research
-Run ID: __________
-Commit SHA: __________
+Run ID: [52476979402](https://github.com/qasimsethi-ui/abi002-compiler-research/actions/runs/52476979402)
+Commit SHA: 291c555bb12888cd46c0ad07e70524e5e1400583
 Reviewer: __________
 Date: __________
 
