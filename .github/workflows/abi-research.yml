@@ -1,0 +1,57 @@
+name: ABI-002 Rust C Evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  rust-c:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal
+          rustup default 1.101.0
+          rustc --version
+          cargo --version
+      - name: Compile and execute ABI fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          rustc -vV | tee evidence/rust-version.txt
+          cc --version | head -n 1 | tee evidence/c-version.txt
+          cc -c -fPIC fixtures/abi.c -o evidence/abi.o
+          rustc --edition=2021 fixtures/rust_calls_c.rs -C link-arg=evidence/abi.o -o evidence/rust_calls_c
+          evidence/rust_calls_c | tee evidence/rust-c.log
+          rustc --edition=2021 --crate-type staticlib fixtures/rust_export.rs -o evidence/librust_export.a
+          cc fixtures/c_calls_rust.c evidence/librust_export.a -ldl -lpthread -lm -o evidence/c_calls_rust
+          evidence/c_calls_rust | tee evidence/c-rust.log
+          readelf -h evidence/rust_calls_c > evidence/elf-header.txt
+          nm -g evidence/librust_export.a > evidence/symbols.txt
+          sha256sum evidence/abi.o evidence/rust_calls_c evidence/librust_export.a evidence/c_calls_rust > evidence/hashes.sha256
+          printf 'run_id=%s\ncommit=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > evidence/identity.txt
+          test "$(grep -c '^PASS' evidence/rust-c.log)" -eq 1
+          test "$(grep -c '^PASS' evidence/c-rust.log)" -eq 1
+      - name: Validate evidence
+        run: python3 scripts/validate_evidence.py evidence
+      - name: Attest evidence manifest (Enterprise Cloud private or public repository only)
+        if: ${{ vars.ENABLE_ATTESTATIONS == 'true' }}
+        uses: actions/attest@v4
+        with:
+          subject-path: evidence/hashes.sha256
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: abi002-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
