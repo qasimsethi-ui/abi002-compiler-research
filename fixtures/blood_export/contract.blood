@@ -1,0 +1,40 @@
+/// The ABI-002 contract, implemented in Blood for C callers.
+namespace blood_export
+
+@repr(C) @derive(Copy)
+pub struct AbiRegion { pub address: u64, pub length: u64, pub flags: u32, pub reserved: u32 }
+
+@export("abi_blood_add")
+pub fn add(a: u64, b: u64) -> u64 { std.u64.wrapping_add(a, b) }
+
+/// The caller must pass at least `n` readable bytes if `data` is not null.
+@export("abi_blood_sum")
+pub fn sum(data: Option<std.ffi.Ptr<u8>>, n: u64, out: Option<std.ffi.MutPtr<u64>>) -> i32 {
+    let .Some(dst) = out else { return -1 }
+    let total = 0u64
+    if n > 0 {
+        let .Some(src) = data else { return -1 }
+        for i in 0..n {
+            let byte = 0u64
+            provide { std.Unsafe } { byte = std.ffi.Ptr.read_at(src, i).to_u64() }
+            if total > std.u64.MAX - byte { return -1 }
+            total += byte
+        }
+    }
+    provide { std.Unsafe } { std.ffi.MutPtr.write(dst, total) }
+    0
+}
+
+@export("abi_blood_region")
+pub fn region(r: Option<std.ffi.Ptr<AbiRegion>>, limit: u64) -> i32 {
+    let .Some(p) = r else { return -1 }
+    let v = AbiRegion { address: 0, length: 0, flags: 0, reserved: 0 }
+    provide { std.Unsafe } { v = std.ffi.Ptr.read(p) }
+    if v.address > limit || v.length > limit - v.address { -1 } else { 0 }
+}
+
+/// Reads one field at the offset that Blood uses.
+@export("abi_blood_probe")
+pub fn probe(r: AbiRegion, field: u32) -> u64 {
+    if field == 0 { r.address } else if field == 1 { r.length } else if field == 2 { r.flags.to_u64() } else { r.reserved.to_u64() }
+}

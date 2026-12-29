@@ -1,0 +1,67 @@
+/// Calls the C functions of the ABI-002 contract. The script copies `abi002_c.c` beside this file.
+namespace blood_calls_c
+
+@repr(C) @derive(Copy)
+pub struct AbiRegion { pub address: u64, pub length: u64, pub flags: u32, pub reserved: u32 }
+
+/// Has the layout of a C `uint64_t`, so that a nullable output pointer can cross.
+@repr(C) @derive(Copy)
+pub struct U64Out { pub value: u64 }
+
+pub extern service Contract {
+    fn add(a: u64, b: u64) -> u64 = "abi002_add"
+    fn sum(@ptr data: Option<[u8]>, n: u64, mut out: Option<U64Out>) -> i32 = "abi002_sum_buffer"
+    fn region(r: Option<AbiRegion>, limit: u64) -> i32 = "abi002_region_validate"
+    fn probe(r: AbiRegion, field: u32) -> u64 = "layout_probe"
+}
+
+/// The number of checks that failed.
+pub fn failures() -> u64 needs { Contract } {
+    let bad = 0u64
+    if std.mem.size_of<AbiRegion>() != 24 { bad += 1 }
+    if std.mem.align_of<AbiRegion>() != 8 { bad += 1 }
+    let marked = AbiRegion { address: 11, length: 22, flags: 33, reserved: 44 }
+    if Contract.probe(marked, 0) != 11 { bad += 1 }
+    if Contract.probe(marked, 1) != 22 { bad += 1 }
+    if Contract.probe(marked, 2) != 33 { bad += 1 }
+    if Contract.probe(marked, 3) != 44 { bad += 1 }
+
+    if Contract.add(10, 20) != 30 { bad += 1 }
+    if Contract.add(std.u64.MAX, 1) != 0 { bad += 1 }
+
+    let bytes: [u8; 4] = [1, 2, 3, 255]
+    let out: Option<U64Out> = .Some(U64Out { value: 999 })
+    if Contract.sum(.Some(bytes), 4, mut out) != 0 { bad += 1 }
+    if !(out is .Some(o) && o.value == 261) { bad += 1 }
+    if Contract.sum(.None, 0, mut out) != 0 { bad += 1 }
+    if !(out is .Some(o) && o.value == 0) { bad += 1 }
+    out = .Some(U64Out { value: 777 })
+    if Contract.sum(.None, 1, mut out) != -1 { bad += 1 }
+    if !(out is .Some(o) && o.value == 777) { bad += 1 }
+    let no_out: Option<U64Out> = .None
+    if Contract.sum(.Some(bytes), 4, mut no_out) != -1 { bad += 1 }
+
+    let ok = AbiRegion { address: 10, length: 20, flags: 0, reserved: 0 }
+    let above = AbiRegion { address: 31, length: 0, flags: 0, reserved: 0 }
+    if Contract.region(.Some(ok), 30) != 0 { bad += 1 }
+    if Contract.region(.Some(ok), 29) != -1 { bad += 1 }
+    if Contract.region(.Some(above), 30) != -1 { bad += 1 }
+    if Contract.region(.None, 30) != -1 { bad += 1 }
+    bad
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let bad = 0u64
+    provide { Contract } { bad = failures() }
+    if bad == 0 {
+        std.sys.Stdio.write_out("PASS blood-c layout buffers region\n")?
+        0
+    } else {
+        std.sys.Stdio.write_out("FAIL blood-c: ${bad} checks\n")?
+        1
+    }
+}
+
+test "Blood calls every C function of the contract" {
+    provide { Contract } { assert failures() == 0 }
+}

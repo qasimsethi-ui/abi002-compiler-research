@@ -1,0 +1,8 @@
+Package {
+    name: "blood_calls_c"
+    entry: "blood_calls_c.main"
+    ffi: Ffi {
+        symbols: ["abi002_add", "abi002_sum_buffer", "abi002_region_validate", "layout_probe"]
+        common: Link { c_sources: ["abi002_c.c", "layout_probe.c"] }
+    }
+}
