@@ -1,11 +1,18 @@
-# ABI-002 CI research update
+# ABI-002 Qualification Extension (v14)
 
-This is a standalone, minimal Rust/C ABI fixture and CI evidence workflow. It does **not** reproduce all tests from the earlier package, notably buffer and struct layout tests. Passing this smoke test is **not** full ABI-002 acceptance.
+This is a standalone ADD-ON to the existing `abi002-compiler-research` repository. It does not replace the successful `abi-research.yml` smoke workflow.
 
-The workflow runs on GitHub Actions and uploads evidence for 90 days. Optional attestation is controlled by repository variable `ENABLE_ATTESTATIONS`. GitHub Free/Pro/Team private repositories cannot use artifact attestations; Enterprise Cloud private repositories and eligible public repositories can.
+## Scope
+- C/Rust structure layout (size, alignment, offsets)
+- C/Rust buffer exchange, null and empty input, overflow and output ownership contract
+- Two isolated builds with SHA-256 comparison
+- Hosted evidence, source SHA, logs and reviewer checklist
+- Optional attestation generation (only if eligible); provenance verification remains a separate gate
 
-Files: `.github/workflows/abi-research.yml`, `scripts/preflight.ps1`, `scripts/validate_evidence.py`, `docs/TROUBLESHOOTING_CHECKLIST.md`, and `fixtures/`.
+## Install (PowerShell 7)
+Extract ZIP. From the repository root, copy the package contents (excluding this README if preferred) into the repository. Then commit and push. The new workflow `.github/workflows/abi002-qualification.yml` can be triggered with `gh workflow run abi002-qualification.yml --ref main`.
 
-To deploy: clone your repository, copy these files to its root, run preflight after committing the files, push to main, and trigger via `gh workflow run abi-research.yml -R qasimsethi-ui/abi002-compiler-research --ref main`.
+Do not commit downloaded `ci-evidence` or binary results. All test artefacts are produced by CI.
 
-**Status:** local configuration only, no hosted run or attestation has been verified.
+## Gate status
+All new tests are NOT RUN until a hosted workflow succeeds. A successful workflow qualifies the tested layout/buffer cases and repeat-build byte comparison, not arbitrary FFI memory safety. ABI-002 release remains HOLD pending provenance and independent sign-off.
