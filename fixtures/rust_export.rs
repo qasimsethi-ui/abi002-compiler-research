@@ -1,1 +1,4 @@
-#[no_mangle] pub extern "C" fn rust_add(a:u64,b:u64)->u64{a.wrapping_add(b)}
+#[no_mangle]
+pub extern "C" fn rust_add(a: u64, b: u64) -> u64 {
+    a.wrapping_add(b)
+}

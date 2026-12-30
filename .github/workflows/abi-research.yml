@@ -8,6 +8,7 @@ on:
       - 'fixtures/rust_calls_c.rs'
       - 'fixtures/rust_export.rs'
       - 'fixtures/c_calls_rust.c'
+      - 'scripts/evidence_checks.py'
       - 'scripts/validate_evidence.py'
       - '.github/workflows/abi-research.yml'
 permissions:

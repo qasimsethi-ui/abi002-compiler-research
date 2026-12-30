@@ -5,38 +5,21 @@ export LC_ALL=C BLOOD_OFFLINE=1
 root=$PWD
 ev=$root/evidence
 build_log=$ev/build.log
+source scripts/evidence_lib.sh
+
+programs=(blood_calls_c c_calls_blood)
+
 mkdir -p "$ev/bin"
 : > "$build_log"
-
-# Run a command. Record the command, its output and its exit code.
-run() {
-  local rc=0
-  printf '+ %s\n' "$*" >> "$build_log"
-  "$@" >> "$build_log" 2>&1 || rc=$?
-  printf 'exit=%s\n' "$rc" >> "$build_log"
-  if [[ "$rc" -ne 0 ]]; then cat "$build_log"; fi
-  return "$rc"
-}
-
-# Run a test. Save its output in its own log, and record its exit code.
-run_test() {
-  local log=$1 rc=0
-  shift
-  printf '+ %s > %s\n' "$*" "$log" >> "$build_log"
-  "$@" > "$ev/$log" 2>&1 || rc=$?
-  printf 'exit=%s\n' "$rc" >> "$build_log"
-  cat "$ev/$log"
-  return "$rc"
-}
 
 blood --version | tee "$ev/blood-version.txt"
 clang --version > "$ev/c-version.txt"
 ld -v > "$ev/linker-version.txt"
-printf 'run_id=%s\ncommit=%s\n' "${GITHUB_RUN_ID:-local}" "${GITHUB_SHA:-$(git rev-parse HEAD)}" > "$ev/identity.txt"
+write_identity
 
 work=$(mktemp -d)
 cp -r fixtures/blood_calls_c fixtures/blood_export "$work/"
-cp fixtures/abi002_c.c fixtures/abi002_contract.h "$work/blood_calls_c/"
+cp fixtures/abi002_c.c fixtures/abi002_contract.h fixtures/layout_probe.c "$work/blood_calls_c/"
 
 # Check both programs first, so that one run shows the errors of both.
 checks=0
@@ -64,13 +47,9 @@ run_test smoke-test.log blood test
 run_test smoke-run.log blood run
 
 cd "$root"
-for f in blood_calls_c c_calls_blood; do
-  printf '== %s\n' "$f"; readelf -h "$ev/bin/$f"
-done > "$ev/elf-header.txt"
-for f in blood_calls_c c_calls_blood; do
-  printf '== %s\n' "$f"; readelf -d "$ev/bin/$f"
-done > "$ev/dependencies.txt"
+elf_report -h "$ev/bin" "${programs[@]}" > "$ev/elf-header.txt"
+elf_report -d "$ev/bin" "${programs[@]}" > "$ev/dependencies.txt"
 nm -g "$ev/bin/libblood_export.a" > "$ev/symbols.txt"
-# Hash all the evidence. Do not write to evidence/ after this step.
-(cd "$root" && find evidence -type f ! -name evidence-manifest.sha256 -print0 | sort -z | xargs -0 sha256sum) > "$ev/evidence-manifest.sha256"
+
+write_manifest
 python3 scripts/validate_blood_c.py evidence

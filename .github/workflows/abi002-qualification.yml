@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'fixtures/abi002_*'
+      - 'scripts/evidence_checks.py'
+      - 'scripts/evidence_lib.sh'
       - 'scripts/run_qualification.sh'
       - 'scripts/validate_qualification.py'
       - '.github/workflows/abi002-qualification.yml'

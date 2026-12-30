@@ -17,7 +17,7 @@ Check 'Current branch and clean working tree' {
   if(git status --porcelain){throw 'Commit or stash changes first'}
 }
 Check 'Workflow file present' { if(-not (Test-Path ".github/workflows/$Workflow")){throw 'Workflow missing'} }
-Check 'Fixture files present' { @('fixtures/abi.c','fixtures/rust_calls_c.rs','fixtures/rust_export.rs','fixtures/c_calls_rust.c','scripts/validate_evidence.py') | ForEach-Object { if(-not (Test-Path $_)){throw "Missing $_"} } }
+Check 'Fixture files present' { @('fixtures/abi.c','fixtures/rust_calls_c.rs','fixtures/rust_export.rs','fixtures/c_calls_rust.c','scripts/evidence_checks.py','scripts/validate_evidence.py') | ForEach-Object { if(-not (Test-Path $_)){throw "Missing $_"} } }
 Check 'Actions access' { gh api "repos/$Repo/actions/permissions" --jq '.enabled' | Out-Null; if($LASTEXITCODE -ne 0){throw 'Cannot query Actions permissions'} }
 Write-Host "Preflight failures: $fail"
 if($fail -gt 0){exit 1}
