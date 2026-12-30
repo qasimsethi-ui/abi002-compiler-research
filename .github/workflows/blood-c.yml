@@ -1,0 +1,58 @@
+name: Blood C Qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'fixtures/blood_*'
+      - 'fixtures/blood_*/**'
+      - 'fixtures/abi002_c.c'
+      - 'fixtures/abi002_contract.h'
+      - 'scripts/run_blood_c.sh'
+      - 'scripts/validate_blood_c.py'
+      - '.github/workflows/blood-c.yml'
+permissions:
+  contents: read
+jobs:
+  # This job runs a third-party compiler. Do not give it write or id-token permissions.
+  blood-c:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BLOOD_VERSION: 0.0.25
+      BLOOD_SHA256: 0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84
+      BLOOD_COMMIT: 427981f4d5a53da52eaa1f70b75170bd23c2de46
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download and verify the Blood release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          archive="blood-$BLOOD_VERSION-linux-x86_64.tar.gz"
+          gh release download "v$BLOOD_VERSION" -R anomalyco/blood -p "$archive" -D "$RUNNER_TEMP"
+          (cd "$RUNNER_TEMP" && echo "$BLOOD_SHA256  $archive" | sha256sum -c - && sha256sum "$archive") | tee evidence/blood-archive.sha256
+          gh release verify-asset "v$BLOOD_VERSION" "$RUNNER_TEMP/$archive" -R anomalyco/blood 2>&1 | tee evidence/blood-release-verify.txt
+          mkdir "$RUNNER_TEMP/blood"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/blood"
+          echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
+      - name: Get the upstream example at the release commit
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/blood-src"
+          git clone --quiet --filter=blob:none --no-checkout https://github.com/anomalyco/blood.git "$src"
+          git -C "$src" sparse-checkout set examples/c-library
+          git -C "$src" checkout --quiet --detach "$BLOOD_COMMIT"
+          echo "BLOOD_UPSTREAM=$src" >> "$GITHUB_ENV"
+      - name: Run the Blood/C tests
+        run: bash scripts/run_blood_c.sh
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-c-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90

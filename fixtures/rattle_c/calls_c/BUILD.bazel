@@ -1,0 +1,19 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("//bazel:rules.bzl", "rattle_binary")
+
+# The script copies abi002_c.c, abi002_contract.h and layout_probe.c into this folder.
+cc_library(
+    name = "contract",
+    srcs = [
+        "abi002_c.c",
+        "layout_probe.c",
+    ],
+    hdrs = ["abi002_contract.h"],
+)
+
+rattle_binary(
+    name = "abi002_calls_c",
+    cc_deps = [":contract"],
+    proved = False,
+    deps = ["//library/std"],
+)
